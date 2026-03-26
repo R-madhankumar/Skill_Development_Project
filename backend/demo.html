@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevTrack API Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .demo-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .demo-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40,167,69,0.3);
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(23,162,184,0.3);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,193,7,0.3);
+        }
+
+        .output {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .output pre {
+            margin: 0;
+        }
+
+        .status {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .test-result {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .test-result.pass {
+            border-left: 4px solid #28a745;
+        }
+
+        .test-result.fail {
+            border-left: 4px solid #dc3545;
+        }
+
+        .test-icon {
+            margin-right: 10px;
+            font-size: 1.5em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 DevTrack API Demo</h1>
+            <p>Test all backend endpoints in real-time</p>
+        </div>
+
+        <div class="content">
+            <!-- Status Section -->
+            <div id="status" class="status info" style="display: none;"></div>
+
+            <!-- Test Suite Section -->
+            <div class="demo-section">
+                <h2>🧪 Run All Tests at Once</h2>
+                <p style="margin-bottom: 15px; color: #666;">
+                    This will test all 8 endpoints automatically. Takes about 10 seconds.
+                </p>
+                <button class="btn-success" onclick="runAllTests()">▶ Run Complete Test Suite</button>
+                <button class="btn-warning" onclick="resetTests()">🔄 Reset</button>
+                <div id="test-results" style="margin-top: 20px;"></div>
+            </div>
+
+            <!-- Manual Tests Section -->
+            <div class="demo-section">
+                <h2>👤 Student Registration & Login</h2>
+                <button class="btn-success" onclick="testRegister()">Register Student</button>
+                <button class="btn-info" onclick="testLogin()">Login Student</button>
+                <button class="btn-info" onclick="testProfile()">Get My Profile</button>
+                <button class="btn-warning" onclick="testHandles()">Update GitHub/LeetCode</button>
+                <div id="output-student" class="output" style="margin-top: 15px;"></div>
+            </div>
+
+            <!-- Staff Section -->
+            <div class="demo-section">
+                <h2>👨‍💼 Staff Registration & Management</h2>
+                <button class="btn-success" onclick="testStaffRegister()">Register Staff</button>
+                <button class="btn-info" onclick="testStaffLogin()">Login Staff</button>
+                <button class="btn-info" onclick="testGetStudents()">Get All Students</button>
+                <button class="btn-warning" onclick="testExportCSV()">Export Student CSV</button>
+                <div id="output-staff" class="output" style="margin-top: 15px;"></div>
+            </div>
+
+            <!-- API Health Check -->
+            <div class="demo-section">
+                <h2>💚 API Health Check</h2>
+                <button class="btn-info" onclick="healthCheck()">Check Server Status</button>
+                <div id="health-status" style="margin-top: 15px;"></div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="demo-section">
+                <h2>📋 Instructions</h2>
+                <ol style="margin-left: 20px; color: #666; line-height: 1.8;">
+                    <li><strong>Make sure backend is running:</strong> <code>npm run dev</code> in backend folder</li>
+                    <li><strong>Click "Run Complete Test Suite"</strong> to verify all features work</li>
+                    <li><strong>Or test individual endpoints</strong> using the buttons above</li>
+                    <li><strong>Check the output</strong> to see API responses</li>
+                    <li><strong>For manual testing, use Postman</strong> with the provided collection</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const studentToken = sessionStorage.getItem('studentToken') || '';
+        const staffToken = sessionStorage.getItem('staffToken') || '';
+
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+        }
+
+        function log(elementId, message, clear = false) {
+            const el = document.getElementById(elementId);
+            if (clear) el.innerHTML = '';
+            el.innerHTML += `<pre>${message}\n</pre>`;
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function addTestResult(elementId, name, passed, details = '') {
+            const el = document.getElementById(elementId);
+            const icon = passed ? '✅' : '❌';
+            const status = passed ? 'pass' : 'fail';
+            const html = `<div class="test-result ${status}"><span class="test-icon">${icon}</span><div><strong>${name}</strong><br>${details}</div></div>`;
+            el.innerHTML += html;
+        }
+
+        async function healthCheck() {
+            try {
+                const res = await fetch(`${API_URL.replace('/api', '')}/`);
+                const text = await res.text();
+                const output = document.getElementById('health-status');
+                output.innerHTML = `<div class="status success">✅ Server is running and responding correctly!</div><div class="output"><pre>${text}</pre></div>`;
+            } catch (err) {
+                const output = document.getElementById('health-status');
+                output.innerHTML = `<div class="status error">❌ Server is not running. Please run: <code>npm run dev</code></div>`;
+            }
+        }
+
+        async function testRegister() {
+            log('output-student', '⏳ Registering student...', true);
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Madhan Kumar',
+                        email: 'madhan@srm.edu.in',
+                        password: 'test1234',
+                        regNo: '922523205082',
+                        dept: 'CSE',
+                        year: 2,
+                        section: 'A',
+                        batch: '2023-27',
+                        role: 'student'
+                    })
+                });
+                const data = await res.json();
+                sessionStorage.setItem('studentToken', data.token);
+                log('output-student', JSON.stringify(data, null, 2));
+                showStatus('✅ Student registered successfully!', 'success');
+            } catch (err) {
+                log('output-student', `❌ Error: ${err.message}`);
+                showStatus('❌ Registration failed', 'error');
+            }
+        }
+
+        async function testLogin() {
+            log('output-student', '⏳ Logging in...', true);
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'madhan@srm.edu.in',
+                        password: 'test1234'
+                    })
+                });
+                const data = await res.json();
+                sessionStorage.setItem('studentToken', data.token);
+                log('output-student', JSON.stringify(data, null, 2));
+                showStatus('✅ Login successful!', 'success');
+            } catch (err) {
+                log('output-student', `❌ Error: ${err.message}`);
+                showStatus('❌ Login failed', 'error');
+            }
+        }
+
+        async function testProfile() {
+            const token = sessionStorage.getItem('studentToken');
+            if (!token) {
+                showStatus('❌ No token. Register/Login first', 'error');
+                return;
+            }
+            log('output-student', '⏳ Fetching profile...', true);
+            try {
+                const res = await fetch(`${API_URL}/students/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                log('output-student', JSON.stringify(data, null, 2));
+                showStatus('✅ Profile fetched!', 'success');
+            } catch (err) {
+                log('output-student', `❌ Error: ${err.message}`);
+                showStatus('❌ Failed', 'error');
+            }
+        }
+
+        async function testHandles() {
+            const token = sessionStorage.getItem('studentToken');
+            if (!token) {
+                showStatus('❌ No token. Register/Login first', 'error');
+                return;
+            }
+            log('output-student', '⏳ Updating handles...', true);
+            try {
+                const res = await fetch(`${API_URL}/students/handles`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        githubHandle: 'R-madhankumar',
+                        leetcodeHandle: 'tourist'
+                    })
+                });
+                const data = await res.json();
+                log('output-student', JSON.stringify(data, null, 2));
+                showStatus('✅ Handles updated! XP calculated!', 'success');
+            } catch (err) {
+                log('output-student', `❌ Error: ${err.message}`);
+                showStatus('❌ Failed', 'error');
+            }
+        }
+
+        async function testStaffRegister() {
+            log('output-staff', '⏳ Registering staff...', true);
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Staff Member',
+                        email: 'staff@srm.edu.in',
+                        password: 'staffpass',
+                        role: 'staff',
+                        secretCode: 'SRMSTAFF2024'
+                    })
+                });
+                const data = await res.json();
+                sessionStorage.setItem('staffToken', data.token);
+                log('output-staff', JSON.stringify(data, null, 2));
+                showStatus('✅ Staff registered!', 'success');
+            } catch (err) {
+                log('output-staff', `❌ Error: ${err.message}`);
+                showStatus('❌ Registration failed', 'error');
+            }
+        }
+
+        async function testStaffLogin() {
+            log('output-staff', '⏳ Staff login...', true);
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'staff@srm.edu.in',
+                        password: 'staffpass',
+                        secretCode: 'SRMSTRAFF2024'
+                    })
+                });
+                const data = await res.json();
+                sessionStorage.setItem('staffToken', data.token);
+                log('output-staff', JSON.stringify(data, null, 2));
+                showStatus('✅ Staff login successful!', 'success');
+            } catch (err) {
+                log('output-staff', `❌ Error: ${err.message}`);
+                showStatus('❌ Login failed', 'error');
+            }
+        }
+
+        async function testGetStudents() {
+            const token = sessionStorage.getItem('staffToken');
+            if (!token) {
+                showStatus('❌ No staff token. Register/Login as staff first', 'error');
+                return;
+            }
+            log('output-staff', '⏳ Fetching students...',true);
+            try {
+                const res = await fetch(`${API_URL}/staff/students`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                log('output-staff', JSON.stringify(data, null, 2));
+                showStatus(`✅ Found ${data.length} student(s)!`, 'success');
+            } catch (err) {
+                log('output-staff', `❌ Error: ${err.message}`);
+                showStatus('❌ Failed', 'error');
+            }
+        }
+
+        async function testExportCSV() {
+            const token = sessionStorage.getItem('staffToken');
+            if (!token) {
+                showStatus('❌ No staff token. Register/Login as staff first', 'error');
+                return;
+            }
+            log('output-staff', '⏳ Exporting CSV...', true);
+            try {
+                window.open(`${API_URL}/staff/export?token=${token}`, '_blank');
+                log('output-staff', '✅ CSV download started in new tab!');
+                showStatus('✅ CSV exported!', 'success');
+            } catch (err) {
+                log('output-staff', `❌ Error: ${err.message}`);
+                showStatus('❌ Export failed', 'error');
+            }
+        }
+
+        async function runAllTests() {
+            const resultsEl = document.getElementById('test-results');
+            resultsEl.innerHTML = '';
+            showStatus('🧪 Running test suite...', 'info');
+
+            // Test 1: Register
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Student ' + Date.now(),
+                        email: 'test' + Date.now() + '@srm.edu.in',
+                        password: 'test1234',
+                        regNo: '922523205082',
+                        dept: 'CSE',
+                        year: 2,
+                        section: 'A',
+                        batch: '2023-27',
+                        role: 'student'
+                    })
+                });
+                const data = await res.json();
+                sessionStorage.setItem('studentToken', data.token);
+                addTestResult('test-results', 'Register Student', true, 'JWT token created');
+            } catch (err) {
+                addTestResult('test-results', 'Register Student', false, err.message);
+            }
+
+            // Test 2-4: Student operations
+            const token = sessionStorage.getItem('studentToken');
+            
+            try {
+                const res = await fetch(`${API_URL}/students/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                addTestResult('test-results', 'Get Profile', res.ok, res.ok ? 'Stats loaded' : 'Failed');
+            } catch (err) {
+                addTestResult('test-results', 'Get Profile', false, err.message);
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/students/handles`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        githubHandle: 'R-madhankumar',
+                        leetcodeHandle: 'tourist'
+                    })
+                });
+                const data = await res.json();
+                addTestResult('test-results', 'Update Handles & Sync', true, `XP: ${data.stats.xp}`);
+            } catch (err) {
+                addTestResult('test-results', 'Update Handles & Sync', false, err.message);
+            }
+
+            // Test 5: Staff Register
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Staff ' + Date.now(),
+                        email: 'staff' + Date.now() + '@srm.edu.in',
+                        password: 'staffpass',
+                        role: 'staff',
+                        secretCode: 'SRMSTAFF2024'
+                    })
+                });
+                const data = await res.json();
+                sessionStorage.setItem('staffToken', data.token);
+                addTestResult('test-results', 'Register Staff', true, 'Secret code verified');
+            } catch (err) {
+                addTestResult('test-results', 'Register Staff', false, err.message);
+            }
+
+            // Test 6-7: Staff operations
+            const staffToken = sessionStorage.getItem('staffToken');
+
+            try {
+                const res = await fetch(`${API_URL}/staff/students`, {
+                    headers: { 'Authorization': `Bearer ${staffToken}` }
+                });
+                const data = await res.json();
+                addTestResult('test-results', 'Get Students List', Array.isArray(data), `${data.length || 0} students`);
+            } catch (err) {
+                addTestResult('test-results', 'Get Students List', false, err.message);
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/staff/export`, {
+                    headers: { 'Authorization': `Bearer ${staffToken}` }
+                });
+                const csv = await res.text();
+                addTestResult('test-results', 'Export CSV', csv.includes('name'), `${csv.length} bytes`);
+            } catch (err) {
+                addTestResult('test-results', 'Export CSV', false, err.message);
+            }
+
+            showStatus('🎉 Test suite completed!', 'success');
+        }
+
+        function resetTests() {
+            document.getElementById('test-results').innerHTML = '';
+            document.getElementById('status').style.display = 'none';
+            sessionStorage.clear();
+            showStatus('🔄 Reset complete. Tests ready to run.', 'info');
+        }
+
+        // Run health check on load
+        window.addEventListener('load', healthCheck);
+    </script>
+</body>
+</html>

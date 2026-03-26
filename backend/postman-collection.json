@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "DevTrack API",
+    "description": "Student Performance Tracking API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Madhan Kumar\",\n  \"email\": \"madhan@srm.edu.in\",\n  \"password\": \"test1234\",\n  \"regNo\": \"922523205082\",\n  \"dept\": \"CSE\",\n  \"year\": 2,\n  \"section\": \"A\",\n  \"batch\": \"2023-27\",\n  \"role\": \"student\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/register",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"madhan@srm.edu.in\",\n  \"password\": \"test1234\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/login",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Register Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Staff Member\",\n  \"email\": \"staff@srm.edu.in\",\n  \"password\": \"staffpass\",\n  \"role\": \"staff\",\n  \"secretCode\": \"SRMSTAFF2024\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/register",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff@srm.edu.in\",\n  \"password\": \"staffpass\",\n  \"secretCode\": \"SRMSTAFF2024\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/login",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student APIs",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_TOKEN_HERE"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/students/me",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "students", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update GitHub/LeetCode Handles",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer YOUR_TOKEN_HERE"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"githubHandle\": \"R-madhankumar\",\n  \"leetcodeHandle\": \"tourist\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/students/handles",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "students", "handles"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff APIs",
+      "item": [
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer STAFF_TOKEN_HERE"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/staff/students",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "staff", "students"]
+            }
+          }
+        },
+        {
+          "name": "Export Students CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer STAFF_TOKEN_HERE"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/staff/export",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api", "staff", "export"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

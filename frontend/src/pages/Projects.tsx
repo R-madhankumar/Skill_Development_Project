@@ -44,7 +44,7 @@ function Projects() {
 
       <Navbar />
 
-      <div style={{ padding:"32px", maxWidth:"1100px", margin:"0 auto" }}>
+      <div style={{ padding:"32px", maxWidth:"1100px", marginLeft:"240px" }}>
 
         {/* Header */}
         <div style={{ background:"white", borderRadius:"24px", padding:"24px 32px", marginBottom:"24px", border:"1.5px solid #e2e8f0", boxShadow:"0 2px 12px rgba(0,0,0,0.04)", display:"flex", alignItems:"center", justifyContent:"space-between" }}>

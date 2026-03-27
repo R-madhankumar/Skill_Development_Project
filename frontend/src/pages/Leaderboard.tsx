@@ -26,7 +26,7 @@ function Leaderboard() {
 
       <Navbar />
 
-      <div style={{ padding:"32px", maxWidth:"1100px", margin:"0 auto" }}>
+      <div style={{ padding:"32px", maxWidth:"1100px", marginLeft:"240px" }}>
 
         {/* Header */}
         <div style={{ background:"linear-gradient(135deg,#15803d,#16a34a,#22c55e)", borderRadius:"24px", padding:"28px 32px", marginBottom:"24px", position:"relative", overflow:"hidden", boxShadow:"0 8px 32px rgba(22,163,74,0.25)" }}>
